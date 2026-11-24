@@ -1,0 +1,40 @@
+version: 2
+
+seeds:
+  - name: confederations
+    description: "Confédération et continent de chaque sélection (337 lignes). Confédération actuelle appliquée à toute l'histoire."
+    meta:
+      provenance: "Constitué par le groupe, d'après Wikipédia"
+      licence: "CC BY-SA 4.0"
+    columns:
+      - name: team
+        description: "Nom de la sélection (nom normalisé)."
+      - name: confederation
+        description: "Confédération actuelle : AFC, CAF, CONCACAF, CONMEBOL, OFC, UEFA ou Non-FIFA."
+      - name: continent
+        description: "Continent de la sélection."
+      - name: is_historical
+        description: "Vrai pour les neuf équipes disparues (Yougoslavie, Tchécoslovaquie, RDA, etc.)."
+
+  - name: tournament_category
+    description: "Catégorie et indicateur is_official de chaque tournoi (225 lignes)."
+    meta:
+      provenance: "Constitué par le groupe, d'après Wikipédia"
+      licence: "CC BY-SA 4.0"
+    columns:
+      - name: tournament
+        description: "Nom du tournoi, tel qu'il apparaît dans results."
+      - name: category
+        description: "Catégorie du tournoi (9 valeurs)."
+      - name: is_official
+        description: "Vrai si le tournoi est officiel."
+
+  - name: former_extra
+    description: "Correspondances d'anciens noms absentes de former_names : Manchuria et Yemen AR (2 lignes)."
+    meta:
+      provenance: "Constitué par le groupe"
+    columns:
+      - name: former
+        description: "Ancien nom de la sélection."
+      - name: current
+        description: "Nom actuel de la sélection."

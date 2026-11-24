@@ -1,0 +1,20 @@
+version: 2
+
+exposures:
+  - name: football_dashboard
+    label: "Tableau de bord Football international (Power BI)"
+    type: dashboard
+    maturity: medium
+    description: >
+      Tableau de bord Power BI : page de garde, 8 pages d'analyse (panorama, avantage du
+      terrain, offensivité, panthéon des nations, amicaux et tirs au but, confédérations,
+      époques, géographie) et une page d'enseignements. Alimenté par les marts exportés.
+    depends_on:
+      - ref('fact_match')
+      - ref('dim_date')
+      - ref('dim_team')
+      - ref('dim_tournament')
+      - ref('dim_venue')
+      - ref('v_team_match')
+    owner:
+      name: "FADYL Ismail, Abdelghani KEMMISSA"

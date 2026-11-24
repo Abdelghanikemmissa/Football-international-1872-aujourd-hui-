@@ -1,0 +1,63 @@
+version: 2
+
+models:
+  - name: int_matches
+    description: >
+      Règles métier sur les matchs : noms des sélections normalisés (stg_former_names
+      complété par le seed former_extra pour Manchuria et Yemen AR), indicateurs de
+      résultat et clé de match. Un triplet (date, domicile, extérieur) est répété
+      (Tahiti – Nouvelle-Calédonie, 1974) : match_key est un hachage MD5 avec un numéro d'ordre.
+      La correspondance des anciens noms est appliquée sans tenir compte des dates de validité.
+    columns:
+      - name: match_key
+        description: "Clé du match : MD5 de (date, équipe à domicile, équipe à l'extérieur, numéro d'ordre)."
+      - name: match_date
+        description: "Date du match."
+      - name: home_team
+        description: "Équipe à domicile, nom normalisé."
+      - name: away_team
+        description: "Équipe à l'extérieur, nom normalisé."
+      - name: home_score
+        description: "Buts de l'équipe à domicile."
+      - name: away_score
+        description: "Buts de l'équipe à l'extérieur."
+      - name: total_goals
+        description: "home_score + away_score."
+      - name: goal_diff
+        description: "home_score - away_score."
+      - name: is_home_win
+        description: "1 si victoire de l'équipe à domicile, sinon 0."
+      - name: is_draw
+        description: "1 si match nul, sinon 0."
+      - name: is_away_win
+        description: "1 si victoire de l'équipe à l'extérieur, sinon 0."
+      - name: tournament
+        description: "Nom du tournoi."
+      - name: city
+        description: "Ville du match."
+      - name: country
+        description: "Pays du match."
+      - name: is_neutral
+        description: "Vrai si terrain neutre."
+
+  - name: int_goals
+    description: >
+      Un but par ligne, rattaché à son match par la clé match_key (noms normalisés).
+      Ne couvre que 31 % des matchs ; l'agrégation par match est faite dans fact_match.
+    columns:
+      - name: match_key
+        description: "Clé du match auquel le but appartient."
+      - name: is_penalty
+        description: "Vrai si but sur penalty."
+      - name: is_own_goal
+        description: "Vrai si but contre son camp."
+
+  - name: int_shootouts
+    description: >
+      Séances de tirs au but rattachées à leur match par la clé match_key (noms normalisés).
+      Une séance sur 700 n'a pas de match correspondant : elle est écartée.
+    columns:
+      - name: match_key
+        description: "Clé du match qui s'est terminé par une séance de tirs au but."
+      - name: winner
+        description: "Nom normalisé de l'équipe qui a gagné la séance."

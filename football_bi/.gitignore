@@ -1,5 +1,12 @@
-
+# dbt
 target/
 dbt_packages/
 logs/
+# base locale et secrets
+*.duckdb
+*.duckdb.wal
 .env
+profiles.yml
+# Python
+__pycache__/
+.venv/

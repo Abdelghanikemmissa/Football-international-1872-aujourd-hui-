@@ -1,0 +1,10 @@
+# Copiez ce fichier vers ~/.dbt/profiles.yml (Windows : C:\Users\<nom>\.dbt\profiles.yml)
+# Le nom du profil doit être identique à `profile:` dans dbt_project.yml.
+football_bi:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: dev.duckdb
+      schema: main
+      threads: 1

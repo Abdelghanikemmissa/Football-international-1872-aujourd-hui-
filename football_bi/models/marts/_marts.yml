@@ -1,0 +1,194 @@
+# Remplace le fichier .yml actuel des marts (il contient déjà les 19 tests).
+# Ne gardez qu'un seul fichier qui décrit ces modèles : dbt refuse deux
+# définitions du même modèle.
+# Si dbt signale un problème avec `arguments:`, écrivez `to:` et `field:` directement
+# sous le nom du test (ancienne syntaxe).
+version: 2
+
+models:
+  - name: fact_match
+    description: >
+      Table de faits. Granularité : un match international joué avec un score
+      (49 945 lignes). Les mesures sont additives ; les KPI (taux, moyennes) sont des
+      ratios calculés dans Power BI à partir d'elles.
+    columns:
+      - name: match_key
+        description: "Clé primaire. Hachage de (date, équipe à domicile, équipe à l'extérieur) avec un numéro d'ordre pour les doublons."
+        data_tests: [unique, not_null]
+      - name: date_key
+        description: "Clé étrangère vers dim_date (format AAAAMMJJ)."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: home_team_key
+        description: "Clé étrangère vers dim_team : équipe à domicile."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_team'), field: team_key}
+      - name: away_team_key
+        description: "Clé étrangère vers dim_team : équipe à l'extérieur."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_team'), field: team_key}
+      - name: tournament_key
+        description: "Clé étrangère vers dim_tournament."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_tournament'), field: tournament_key}
+      - name: venue_key
+        description: "Clé étrangère vers dim_venue."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_venue'), field: venue_key}
+      - name: shootout_winner_key
+        description: "Clé étrangère vers dim_team : vainqueur des tirs au but. Vide si le match n'a pas eu de séance (par construction)."
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_team'), field: team_key}
+      - name: home_score
+        description: "Buts de l'équipe à domicile."
+      - name: away_score
+        description: "Buts de l'équipe à l'extérieur."
+      - name: total_goals
+        description: "home_score + away_score."
+      - name: goal_diff
+        description: "home_score - away_score (positif si l'équipe à domicile gagne)."
+      - name: is_home_win
+        description: "1 si victoire de l'équipe à domicile, sinon 0."
+      - name: is_draw
+        description: "1 si match nul, sinon 0."
+      - name: is_away_win
+        description: "1 si victoire de l'équipe à l'extérieur, sinon 0."
+      - name: is_neutral
+        description: "1 si le match s'est joué sur terrain neutre."
+      - name: has_shootout
+        description: "1 si le match s'est terminé par une séance de tirs au but."
+      - name: nb_penalty_goals
+        description: "Buts sur penalty. NULL hors couverture des buteurs."
+      - name: nb_own_goals
+        description: "Buts contre son camp. NULL hors couverture des buteurs."
+      - name: has_goal_detail
+        description: "1 si les buteurs du match sont connus (31 % des matchs). Sert à filtrer les KPI sur les penalties."
+
+  - name: dim_date
+    description: "Dimension date. Hiérarchie : décennie, année, trimestre, mois, date. Les époques (1872-1913, 1914-1945, 1946-1990, 1991+) sont un regroupement distinct des décennies."
+    columns:
+      - name: date_key
+        description: "Clé primaire au format AAAAMMJJ."
+        data_tests: [unique, not_null]
+      - name: full_date
+        description: "Date complète."
+      - name: mois_num
+        description: "Numéro du mois (1 à 12)."
+      - name: mois_nom
+        description: "Nom du mois en français."
+      - name: trimestre
+        description: "Trimestre (1 à 4)."
+      - name: annee
+        description: "Année."
+      - name: decennie
+        description: "Année de début de la décennie (1870, 1880, ..., 2020)."
+      - name: epoque
+        description: "Grande période historique."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['1872-1913', '1914-1945', '1946-1990', '1991+']
+
+  - name: dim_team
+    description: >
+      Dimension sélection nationale (337 équipes). Dimension à rôles multiples dans
+      fact_match : équipe à domicile, équipe à l'extérieur et vainqueur des tirs au but.
+      Hiérarchie : confédération, équipe.
+    columns:
+      - name: team_key
+        description: "Clé primaire."
+        data_tests: [unique, not_null]
+      - name: team_name
+        description: "Nom de la sélection (nom normalisé)."
+      - name: confederation
+        description: "Confédération actuelle appliquée à toute l'histoire (7 valeurs, dont Non-FIFA)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['AFC', 'CAF', 'CONCACAF', 'CONMEBOL', 'OFC', 'UEFA', 'Non-FIFA']
+      - name: continent
+        description: "Continent de la sélection."
+      - name: is_historical
+        description: "1 pour les neuf équipes disparues (Yougoslavie, Tchécoslovaquie, RDA, etc.). L'URSS et la RFA sont enregistrées sous Russie et Allemagne, comme dans la source."
+
+  - name: dim_tournament
+    description: "Dimension tournoi (225 tournois). Hiérarchie : catégorie, tournoi."
+    columns:
+      - name: tournament_key
+        description: "Clé primaire."
+        data_tests: [unique, not_null]
+      - name: tournament
+        description: "Nom du tournoi."
+      - name: category
+        description: "Catégorie du tournoi (9 valeurs)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Amical', 'Continental', 'Intercontinental', 'Mondial', 'Multisports', 'Non-FIFA', 'Qualifications', 'Régional', 'Tournoi amical']
+      - name: is_official
+        description: "1 si le tournoi est officiel. Sert au KPI 9 (buts par match, amicaux et officiels)."
+
+  - name: dim_venue
+    description: "Dimension lieu du match. Hiérarchie : pays, ville."
+    columns:
+      - name: venue_key
+        description: "Clé primaire."
+        data_tests: [unique, not_null]
+      - name: country
+        description: "Pays où le match s'est joué."
+      - name: city
+        description: "Ville où le match s'est joué."
+
+  - name: v_team_match
+    description: >
+      Vue qui génère deux lignes par match, une pour chaque équipe. Elle facilite le
+      calcul des KPI par équipe (points par match, tirs au but). Pour compter les séances
+      de tirs au but, compter les match_key distincts afin d'éviter le double comptage.
+    columns:
+      - name: match_key
+        description: "Clé du match (vers fact_match)."
+        data_tests: [not_null]
+      - name: date_key
+        description: "Clé étrangère vers dim_date."
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: tournament_key
+        description: "Clé étrangère vers dim_tournament."
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_tournament'), field: tournament_key}
+      - name: team_key
+        description: "Équipe de cette ligne (clé de dim_team)."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_team'), field: team_key}
+      - name: opponent_key
+        description: "Adversaire (clé de dim_team)."
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_team'), field: team_key}
+      - name: goals_for
+        description: "Buts marqués par l'équipe."
+      - name: goals_against
+        description: "Buts encaissés par l'équipe."
+      - name: points
+        description: "3 pour une victoire, 1 pour un nul, 0 pour une défaite (barème standardisé à toutes les époques)."
+      - name: shootout_played
+        description: "1 si l'équipe a disputé une séance de tirs au but."
+      - name: shootout_won
+        description: "1 si l'équipe a gagné la séance de tirs au but."

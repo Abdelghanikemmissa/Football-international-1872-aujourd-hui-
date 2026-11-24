@@ -16,6 +16,8 @@ select
     extract(quarter from full_date) as trimestre,
     extract(year from full_date) as annee,
     cast(floor(extract(year from full_date)/10)*10 as integer) as decennie,
-    case when extract(year from full_date) < 1950 then '1900-1949'
-         when extract(year from full_date) < 2000 then '1950-1999' else '2000+' end as epoque
+    case when extract(year from full_date) <= 1913 then '1872-1913'
+         when extract(year from full_date) <= 1945 then '1914-1945'
+         when extract(year from full_date) <= 1990 then '1946-1990'
+         else '1991+' end as epoque
 from spine

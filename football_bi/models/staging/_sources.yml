@@ -1,0 +1,81 @@
+# ATTENTION : gardez le `name` de la source et le `schema` de votre fichier actuel
+# (ceux utilisés dans vos modèles par {{ source('...', '...') }}). Ajoutez seulement
+# les descriptions et la provenance.
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: >
+      Fichiers CSV bruts chargés tels quels dans DuckDB (schéma raw).
+      Aucune transformation à ce niveau : le nettoyage se fait en staging.
+    meta:
+      provenance: "Kaggle, M. Jürisoo, International football results from 1872 to 2017"
+      url: "https://www.kaggle.com/datasets/martj42/international-football-results-from-1872-to-2017"
+      licence: "CC0-1.0"
+    tables:
+      - name: results
+        description: "Un match international par ligne (49 945 lignes), sans doublon ni score manquant."
+        columns:
+          - name: date
+            description: "Date du match."
+          - name: home_team
+            description: "Équipe à domicile (nom d'époque)."
+          - name: away_team
+            description: "Équipe à l'extérieur (nom d'époque)."
+          - name: home_score
+            description: "Buts de l'équipe à domicile (temps réglementaire et prolongation, hors tirs au but)."
+          - name: away_score
+            description: "Buts de l'équipe à l'extérieur."
+          - name: tournament
+            description: "Nom du tournoi, par exemple Friendly."
+          - name: city
+            description: "Ville où le match s'est joué."
+          - name: country
+            description: "Pays où le match s'est joué (garde l'ancien nom pour 893 matchs)."
+          - name: neutral
+            description: "Vrai si le match s'est joué sur terrain neutre."
+
+      - name: shootouts
+        description: "Une séance de tirs au but par ligne (environ 700)."
+        columns:
+          - name: date
+            description: "Date du match."
+          - name: home_team
+            description: "Équipe à domicile."
+          - name: away_team
+            description: "Équipe à l'extérieur."
+          - name: winner
+            description: "Équipe qui a gagné la séance."
+
+      - name: goalscorers
+        description: "Un but par ligne. Couvre 15 540 matchs (31 %). Le nombre de buts y égale toujours le score."
+        columns:
+          - name: date
+            description: "Date du match."
+          - name: home_team
+            description: "Équipe à domicile."
+          - name: away_team
+            description: "Équipe à l'extérieur."
+          - name: team
+            description: "Équipe qui a marqué."
+          - name: scorer
+            description: "Buteur."
+          - name: minute
+            description: "Minute du but."
+          - name: own_goal
+            description: "Vrai si but contre son camp."
+          - name: penalty
+            description: "Vrai si but sur penalty."
+
+      - name: former_names
+        description: "Anciens noms des sélections, avec leurs dates de validité (30 des 32 noms de results)."
+        columns:
+          - name: current
+            description: "Nom actuel de la sélection."
+          - name: former
+            description: "Ancien nom."
+          - name: start_date
+            description: "Début de validité de l'ancien nom."
+          - name: end_date
+            description: "Fin de validité de l'ancien nom."
